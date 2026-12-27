@@ -1,0 +1,220 @@
+// ResQConnect — Disaster Management System
+// Schema mirrors the ER model from the project report (9 core entities),
+// adapted for SQLite (enums -> String constants, arrays -> JSON strings).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  phone     String?
+  password  String
+  role      String   @default("PUBLIC") // PUBLIC | RESPONDER | ADMIN
+  status    String   @default("ACTIVE") // ACTIVE | INACTIVE
+  skills    String?  // responder skills, comma separated
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  incidentReports     IncidentReport[]
+  feedback            Feedback[]
+  alertsCreated       Alert[]              @relation("AlertCreator")
+  resourceAllocations ResourceAllocation[]
+  ledOperations       RescueOperation[]    @relation("OperationLeader")
+
+  @@map("users")
+}
+
+model Location {
+  id          String   @id @default(cuid())
+  name        String?
+  address     String?
+  latitude    Float
+  longitude   Float
+  type        String   @default("INCIDENT") // SHELTER | DISASTER_SITE | INCIDENT | RESOURCE_HUB
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  disasters        Disaster[]
+  incidentReports  IncidentReport[]
+  shelters         Shelter[]
+  resources        Resource[]
+  rescueOperations RescueOperation[]
+
+  @@map("locations")
+}
+
+model Disaster {
+  id          String    @id @default(cuid())
+  name        String
+  type        String // EARTHQUAKE | FLOOD | HURRICANE | WILDFIRE | TORNADO | TSUNAMI | LANDSLIDE | DROUGHT | PANDEMIC | INDUSTRIAL | OTHER
+  status      String    @default("ACTIVE") // ACTIVE | MONITORING | RESOLVED | ARCHIVED
+  severity    Int       @default(1) // 1-10 scale
+  description String?
+  startDate   DateTime  @default(now())
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id])
+
+  incidentReports  IncidentReport[]
+  alerts           Alert[]
+  rescueOperations RescueOperation[]
+
+  @@map("disasters")
+}
+
+model IncidentReport {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  severity    String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  status      String    @default("REPORTED") // REPORTED | INVESTIGATING | IN_PROGRESS | RESOLVED | CLOSED
+  reportedAt  DateTime  @default(now())
+  resolvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  reporterId String
+  reporter   User     @relation(fields: [reporterId], references: [id])
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id])
+  disasterId String?
+  disaster   Disaster? @relation(fields: [disasterId], references: [id])
+
+  rescueOperations RescueOperation[]
+
+  @@map("incident_reports")
+}
+
+model Shelter {
+  id               String   @id @default(cuid())
+  name             String
+  capacity         Int
+  currentOccupancy Int      @default(0)
+  facilities       String?  // comma separated: Food, Beds, Medical...
+  contactInfo      String?
+  status           String   @default("OPEN") // OPEN | FULL | CLOSED
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id])
+
+  rescueOperations RescueOperation[]
+
+  @@map("shelters")
+}
+
+model Resource {
+  id          String   @id @default(cuid())
+  name        String
+  type        String // MEDICAL_SUPPLIES | FOOD | WATER | CLOTHING | SHELTER_MATERIALS | EQUIPMENT | PERSONNEL | VEHICLES | FUEL | OTHER
+  quantity    Int
+  unit        String
+  threshold   Int      @default(20) // low-stock threshold
+  description String?
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id])
+
+  allocations ResourceAllocation[]
+
+  @@map("resources")
+}
+
+model ResourceAllocation {
+  id          String   @id @default(cuid())
+  quantity    Int
+  notes       String?
+  allocatedAt DateTime @default(now())
+
+  resourceId        String
+  resource          Resource         @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User             @relation(fields: [userId], references: [id])
+  rescueOperationId String?
+  rescueOperation   RescueOperation? @relation(fields: [rescueOperationId], references: [id])
+
+  @@map("resource_allocations")
+}
+
+model RescueOperation {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  status        String    @default("PLANNED") // PLANNED | IN_PROGRESS | COMPLETED | CANCELLED
+  teamName      String?
+  teamSize      Int       @default(0)
+  peopleRescued Int       @default(0)
+  startTime     DateTime?
+  endTime       DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  locationId       String
+  location         Location        @relation(fields: [locationId], references: [id])
+  leaderId         String?
+  leader           User?           @relation("OperationLeader", fields: [leaderId], references: [id])
+  incidentReportId String?
+  incidentReport   IncidentReport? @relation(fields: [incidentReportId], references: [id])
+  disasterId       String?
+  disaster         Disaster?       @relation(fields: [disasterId], references: [id])
+  shelterId        String?
+  shelter          Shelter?        @relation(fields: [shelterId], references: [id])
+
+  resourceAllocations ResourceAllocation[]
+
+  @@map("rescue_operations")
+}
+
+model Alert {
+  id        String    @id @default(cuid())
+  title     String
+  message   String
+  type      String // EVACUATION | SHELTER_AVAILABLE | RESOURCE_NEEDED | WEATHER_WARNING | EMERGENCY_BROADCAST | ALL_CLEAR
+  priority  String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  target    String    @default("ALL") // ALL | PUBLIC | RESPONDER
+  isActive  Boolean   @default(true)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  createdById String
+  createdBy   User      @relation("AlertCreator", fields: [createdById], references: [id])
+  disasterId  String?
+  disaster    Disaster? @relation(fields: [disasterId], references: [id])
+
+  @@map("alerts")
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  subject   String
+  message   String
+  category  String   @default("SUGGESTION") // COMPLAINT | SUGGESTION | PRAISE | GRIEVANCE
+  rating    Int?     // 1-5 stars
+  status    String   @default("PENDING") // PENDING | REVIEWED | RESOLVED
+  response  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@map("feedback")
+}

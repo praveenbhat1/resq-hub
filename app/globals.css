@@ -1,0 +1,301 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * ResQConnect design system
+ * Mood: "calm authority in a crisis" — an editorial field manual.
+ * Bone paper, warm ink, one signal colour. Hanken Grotesk + Instrument Serif + IBM Plex Mono.
+ */
+
+@layer base {
+  :root {
+    /* Palette (HSL triplets so Tailwind can apply alpha) */
+    --background: 42 33% 95%; /* bone */
+    --foreground: 30 10% 9%; /* warm ink */
+
+    --card: 42 40% 98%;
+    --card-foreground: 30 10% 9%;
+
+    --popover: 42 40% 98%;
+    --popover-foreground: 30 10% 9%;
+
+    --primary: 12 80% 50%; /* signal */
+    --primary-foreground: 42 40% 98%;
+
+    --secondary: 40 22% 90%;
+    --secondary-foreground: 30 10% 9%;
+
+    --muted: 40 22% 91%;
+    --muted-foreground: 30 6% 38%;
+
+    --accent: 200 42% 34%; /* slate-teal, info */
+    --accent-foreground: 42 40% 98%;
+
+    --destructive: 4 72% 47%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 42% 32%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 34 86% 42%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 36 18% 84%;
+    --input: 36 18% 80%;
+    --ring: 12 80% 50%;
+
+    /* Fixed ink surface used for the hero / brand panels in both themes */
+    --ink: 30 10% 8%;
+    --ink-foreground: 42 33% 94%;
+
+    --radius: 1rem;
+
+    /* Tokens (playbook §3) */
+    --space-xs: 8px;
+    --space-md: 16px;
+    --space-xl: 40px;
+    --space-3xl: 96px;
+    --gutter: clamp(16px, 4vw, 48px);
+    --measure: 62ch;
+    --text-display: clamp(2.75rem, 8.2vw, 7.25rem);
+    --text-h2: clamp(2.1rem, 4.6vw, 4rem);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-micro: 0.12s;
+    --dur-short: 0.22s;
+    --dur-long: 0.42s;
+  }
+
+  .dark {
+    --background: 30 9% 7%;
+    --foreground: 40 28% 92%;
+
+    --card: 30 8% 10%;
+    --card-foreground: 40 28% 92%;
+
+    --popover: 30 8% 10%;
+    --popover-foreground: 40 28% 92%;
+
+    --primary: 12 88% 57%;
+    --primary-foreground: 30 10% 7%;
+
+    --secondary: 30 7% 15%;
+    --secondary-foreground: 40 28% 92%;
+
+    --muted: 30 7% 14%;
+    --muted-foreground: 36 10% 62%;
+
+    --accent: 196 45% 60%;
+    --accent-foreground: 30 10% 7%;
+
+    --destructive: 4 76% 58%;
+    --destructive-foreground: 30 10% 7%;
+
+    --success: 150 40% 52%;
+    --success-foreground: 30 10% 7%;
+
+    --warning: 38 88% 56%;
+    --warning-foreground: 30 10% 7%;
+
+    --border: 30 6% 19%;
+    --input: 30 6% 23%;
+    --ring: 12 88% 57%;
+
+    --ink: 30 10% 5%;
+    --ink-foreground: 40 28% 92%;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "ss01" 1, "cv11" 1;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+}
+
+@layer utilities {
+  /* Small uppercase mono label: "01 / 04", "LIVE · INDIA" */
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .text-display {
+    font-size: var(--text-display);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+
+  .text-h2 {
+    font-size: var(--text-h2);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  /* The one italic serif word in a headline */
+  .serif-accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .measure {
+    max-width: var(--measure);
+  }
+
+  .gutter {
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+
+  .glass {
+    background: hsl(var(--card) / 0.72);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  }
+
+  .surface-ink {
+    --logo-ring: var(--ink);
+    background-color: hsl(var(--ink));
+    color: hsl(var(--ink-foreground));
+  }
+
+  .hairline-grid {
+    background-image: linear-gradient(hsl(var(--ink-foreground) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--ink-foreground) / 0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .grid-pattern {
+    background-image: linear-gradient(hsl(var(--border) / 0.7) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.7) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .ease-brand {
+    transition-timing-function: var(--ease-out);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 99px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* Film grain overlay — a tiny tiled noise texture over everything (playbook §5) */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark .grain::after {
+  mix-blend-mode: screen;
+  opacity: 0.05;
+}
+
+/* Marquee ticker */
+@keyframes rq-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: rq-marquee 48s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Map marker pulse (used by Leaflet divIcons) */
+@keyframes rqping {
+  0% { transform: scale(0.6); opacity: 0.5; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Leaflet popup theming */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(20, 16, 12, 0.22);
+}
+.leaflet-container {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  background: hsl(var(--secondary));
+}
+.leaflet-bar a {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+.leaflet-bar a:hover {
+  background: hsl(var(--secondary));
+}
